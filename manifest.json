@@ -9,12 +9,12 @@
   "icons": [
     {
       "src": "/192.jpg",
-      "type": "image/jpg",
+      "type": "image/png",
       "sizes": "192x192"
     },
     {
       "src": "/512jpg.jpg",
-      "type": "image/jpg",
+      "type": "image/png",
       "sizes": "512x512"
     }
   ]
