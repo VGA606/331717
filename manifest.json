@@ -8,12 +8,12 @@
   "theme_color": "#000000",
   "icons": [
     {
-      "src": "/192.jpg",
+      "src": "/launchericon-192x192.png",
       "type": "image/png",
       "sizes": "192x192"
     },
     {
-      "src": "/512jpg.jpg",
+      "src": "/launchericon-512x512.png",
       "type": "image/png",
       "sizes": "512x512"
     }
