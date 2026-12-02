@@ -1,0 +1,21 @@
+{
+  "name": "WMT灵光段位计算能手",
+  "short_name": "WMT计算能手",
+  "description": "一款实用的段位计算工具",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
