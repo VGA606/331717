@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#9b59b6">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.png">
+    <title>🌟 灵光 (Aura Motif) 段位与花费计算器</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: '微软雅黑', 'Segoe UI', sans-serif;
+            background-color: #f3e5f5;
+            color: #333;
+            margin: 0;
+            padding: 15px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 20px;
+            text-align: center;
+            color: #6a1b9a;
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #6a1b9a;
+            border-bottom: 2px solid #e1bee7;
+            padding-bottom: 5px;
+            margin-top: 20px;
+            margin-bottom: 12px;
+        }
+        .input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .input-group {
+            flex: 1 1 45%;
+        }
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            color: #555;
+            font-size: 13px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+            background-color: #fff;
+        }
+        input:focus, select:focus {
+            border-color: #9b59b6;
+            outline: none;
+        }
+        button.calc-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #9b59b6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        button.calc-btn:active {
+            background-color: #8e44ad;
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f2fb;
+            border-left: 5px solid #9b59b6;
+            border-radius: 6px;
+            display: none;
+        }
+        .score-highlight {
+            font-size: 24px;
+            font-weight: bold;
+            color: #e74c3c;
+            text-align: center;
+            margin: 10px 0;
+        }
+        .rank-highlight {
+            font-size: 16px;
+            font-weight: bold;
+            color: #8e44ad;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            font-size: 14px;
+        }
+        .result-table th {
+            background-color: #f3e5f5;
+            color: #6a1b9a;
+            padding: 8px;
+            text-align: center;
+        }
+        .result-table td {
+            padding: 8px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        .detail {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed #ccc;
+            white-space: pre-wrap;
+        }
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌟 灵光 (Aura Motif) 段位与花费计算器</h1>
+    
+    <div class="section-title">🏅 1. 输入当前奖牌数</div>
+    <div class="input-row">
+        <div class="input-group">
+            <label for="tripleMedals">三颗星 (5分)：</label>
+            <input type="number" id="tripleMedals" min="0" placeholder="0">
+        </div>
+        <div class="input-group">
+            <label for="doubleMedals">两颗星 (3分)：</label>
+            <input type="number" id="doubleMedals" min="0" placeholder="0">
+        </div>
+    </div>
+    <div class="input-row">
+        <div class="input-group">
+            <label for="singleMedals">一颗星 (2分)：</label>
+            <input type="number" id="singleMedals" min="0" placeholder="0">
+        </div>
+        <div class="input-group">
+            <label for="plainMedals">无星 (1分)：</label>
+            <input type="number" id="plainMedals" min="0" placeholder="0">
+        </div>
+    </div>
+
+    <div class="section-title">🎯 2. 选择目标段位</div>
+    <div class="input-group">
+        <select id="targetRank" style="width:100%; padding:10px; border:2px solid #ddd; border-radius:6px; font-size:15px;">
+            <!-- 由JS动态填充 -->
+        </select>
+    </div>
+
+    <div class="section-title">💰 3. 设定得分规则与货币</div>
+    <div class="input-row">
+        <div class="input-group">
+            <label for="firstPlacePoints">第一名得分：</label>
+            <input type="number" id="firstPlacePoints" value="5" min="1">
+        </div>
+        <div class="input-group">
+            <label for="secondPlacePoints">第二名得分：</label>
+            <input type="number" id="secondPlacePoints" value="3" min="1">
+        </div>
+    </div>
+    <div class="input-row">
+        <div class="input-group">
+            <label for="thirdPlacePoints">第三名得分：</label>
+            <input type="number" id="thirdPlacePoints" value="2" min="1">
+        </div>
+        <div class="input-group">
+            <label for="fourthPlacePoints">第四名得分：</label>
+            <input type="number" id="fourthPlacePoints" value="1" min="1">
+        </div>
+    </div>
+    <div class="input-row">
+        <div class="input-group" style="flex:1 1 100%;">
+            <label for="pricePerGame">每局单价 (元)：</label>
+            <input type="number" id="pricePerGame" value="0.25" min="0" step="0.01">
+        </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculateAura()">🚀 计算所需局数与花费</button>
+    
+    <div id="errorMsg" class="error"></div>
+
+    <div id="resultBox" class="result-box">
+        <div style="text-align:center; color:#666;">当前总分数</div>
+        <div class="score-highlight" id="totalScore">0 分</div>
+        
+        <div style="text-align:center; color:#666;">当前段位</div>
+        <div class="rank-highlight" id="currentRank">暂无段位</div>
+        
+        <div id="gamesAndMoneyCalc"></div>
+        <div class="detail" id="detailText"></div>
+    </div>
+</div>
+
+<script>
+    // 段位数据表（与Python版完全一致）
+    const auraData = [
+        { level: 1, name: '闯入初段', aura: '鹰1', score: 200 },
+        { level: 2, name: '胜利初段', aura: '鹰2', score: 400 },
+        { level: 3, name: '钻研初段', aura: '鹰3', score: 600 },
+        { level: 4, name: '闯入二段', aura: '蛇1', score: 900 },
+        { level: 5, name: '胜利二段', aura: '蛇2', score: 1100 },
+        { level: 6, name: '钻研二段', aura: '蛇3', score: 1300 },
+        { level: 7, name: '闯入三段', aura: '斗狗1', score: 1600 },
+        { level: 8, name: '胜利三段', aura: '斗狗2', score: 1800 },
+        { level: 9, name: '钻研三段', aura: '斗狗3', score: 2000 },
+        { level: 10, name: '闯入四段', aura: '豹1', score: 2450 },
+        { level: 11, name: '胜利四段', aura: '豹2', score: 2700 },
+        { level: 12, name: '钻研四段', aura: '豹3', score: 2950 },
+        { level: 13, name: '闯入五段', aura: '斗牛1', score: 3400 },
+        { level: 14, name: '胜利五段', aura: '斗牛2', score: 3650 },
+        { level: 15, name: '钻研五段', aura: '斗牛3', score: 3900 },
+        { level: 16, name: '闯入六段', aura: '大猩猩1', score: 4500 },
+        { level: 17, name: '胜利六段', aura: '大猩猩2', score: 4800 },
+        { level: 18, name: '钻研六段', aura: '大猩猩3', score: 5100 },
+        { level: 19, name: '闯入七段', aura: '狼1', score: 6000 },
+        { level: 20, name: '胜利七段', aura: '狼2', score: 6400 },
+        { level: 21, name: '钻研七段', aura: '狼3', score: 6800 },
+        { level: 22, name: '闯入八段', aura: '毛象1', score: 8400 },
+        { level: 23, name: '胜利八段', aura: '毛象2', score: 9000 },
+        { level: 24, name: '钻研八段', aura: '毛象3', score: 9600 },
+        { level: 25, name: '闯入九段', aura: '熊猫1', score: 11900 },
+        { level: 26, name: '胜利九段', aura: '熊猫2', score: 12700 },
+        { level: 27, name: '钻研九段', aura: '熊猫3', score: 13500 },
+        { level: 28, name: '闯入十段', aura: '狮子1', score: 16500 },
+        { level: 29, name: '胜利十段', aura: '狮子2', score: 17500 },
+        { level: 30, name: '钻研十段', aura: '狮子3', score: 20000 }
+    ];
+
+    // 初始化目标段位下拉框
+    const targetSelect = document.getElementById('targetRank');
+    auraData.forEach(rank => {
+        const option = document.createElement('option');
+        option.value = rank.level;
+        option.textContent = `第${rank.level}段 - ${rank.name}(${rank.aura}) - ${rank.score.toLocaleString()}分`;
+        if (rank.level === 30) option.selected = true;
+        targetSelect.appendChild(option);
+    });
+
+    function calculateAura() {
+        // 获取输入
+        const triple = parseInt(document.getElementById('tripleMedals').value) || 0;
+        const double = parseInt(document.getElementById('doubleMedals').value) || 0;
+        const single = parseInt(document.getElementById('singleMedals').value) || 0;
+        const plain = parseInt(document.getElementById('plainMedals').value) || 0;
+        
+        const targetLevel = parseInt(document.getElementById('targetRank').value);
+        const firstPoints = parseInt(document.getElementById('firstPlacePoints').value) || 1;
+        const secondPoints = parseInt(document.getElementById('secondPlacePoints').value) || 1;
+        const thirdPoints = parseInt(document.getElementById('thirdPlacePoints').value) || 1;
+        const fourthPoints = parseInt(document.getElementById('fourthPlacePoints').value) || 1;
+        const pricePerGame = parseFloat(document.getElementById('pricePerGame').value) || 0;
+
+        const errorMsg = document.getElementById('errorMsg');
+        const resultBox = document.getElementById('resultBox');
+        
+        errorMsg.textContent = '';
+        resultBox.style.display = 'none';
+
+        // 验证
+        if (triple < 0 || double < 0 || single < 0 || plain < 0) {
+            errorMsg.textContent = "奖牌数不能为负数！";
+            return;
+        }
+        if (firstPoints <= 0 || secondPoints <= 0 || thirdPoints <= 0 || fourthPoints <= 0) {
+            errorMsg.textContent = "每局得分必须大于0！";
+            return;
+        }
+        if (pricePerGame < 0) {
+            errorMsg.textContent = "每局单价不能为负数！";
+            return;
+        }
+
+        // 计算总分
+        const totalScore = (triple * 5) + (double * 3) + (single * 2) + (plain * 1);
+
+        // 查找当前段位
+        let currentRank = null;
+        for (let i = 0; i < auraData.length; i++) {
+            if (totalScore >= auraData[i].score) {
+                currentRank = auraData[i];
+            } else {
+                break;
+            }
+        }
+
+        // 查找目标段位
+        const targetRankData = auraData.find(r => r.level === targetLevel);
+
+        // 显示基础信息
+        document.getElementById('totalScore').textContent = `${totalScore.toLocaleString()} 分`;
+        if (currentRank) {
+            document.getElementById('currentRank').textContent = `第 ${currentRank.level} 段 - ${currentRank.name} (${currentRank.aura})`;
+        } else {
+            document.getElementById('currentRank').textContent = '暂无段位 (0段)';
+        }
+
+        // 计算局数与金额
+        const calcBox = document.getElementById('gamesAndMoneyCalc');
+        let calcHTML = "";
+        let detailHTML = "";
+
+        if (!targetRankData) {
+            calcHTML = "<p style='color:red; text-align:center;'>请选择正确的目标段位。</p>";
+        } else {
+            const diffScore = targetRankData.score - totalScore;
+            
+            if (diffScore <= 0) {
+                calcHTML = `
+                    <div style="text-align:center; padding:15px; background:#e8f5e9; border-radius:8px; color:#2e7d32; font-weight:bold;">
+                        🎉 目标达成！你已经达到或超过了目标段位【第 ${targetRankData.level} 段 - ${targetRankData.name}】。
+                    </div>
+                `;
+                detailHTML = `当前分数 ${totalScore.toLocaleString()} 分 ≥ 目标分数 ${targetRankData.score.toLocaleString()} 分。`;
+            } else {
+                const gamesFirst = Math.ceil(diffScore / firstPoints);
+                const gamesSecond = Math.ceil(diffScore / secondPoints);
+                const gamesThird = Math.ceil(diffScore / thirdPoints);
+                const gamesFourth = Math.ceil(diffScore / fourthPoints);
+                
+                const moneyFirst = gamesFirst * pricePerGame;
+                const moneySecond = gamesSecond * pricePerGame;
+                const moneyThird = gamesThird * pricePerGame;
+                const moneyFourth = gamesFourth * pricePerGame;
+
+                calcHTML = `
+                    <div style="text-align:center; font-size:15px; margin-bottom:10px;">
+                        距离目标 <b>【第 ${targetRankData.level} 段 - ${targetRankData.name}】</b> 还差 <span style="color:#e74c3c; font-weight:bold; font-size:18px;">${diffScore.toLocaleString()}</span> 分
+                    </div>
+                    <table class="result-table">
+                        <thead>
+                            <tr>
+                                <th>名次 (单局得分)</th>
+                                <th>需要局数</th>
+                                <th>预计花费 (元)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>🥇 第一名 (${firstPoints}分)</td>
+                                <td><b>${gamesFirst}</b> 局</td>
+                                <td style="color:#e65100; font-weight:bold;">¥ ${moneyFirst.toFixed(2)}</td>
+                            </tr>
+                            <tr>
+                                <td>🥈 第二名 (${secondPoints}分)</td>
+                                <td><b>${gamesSecond}</b> 局</td>
+                                <td style="color:#e65100; font-weight:bold;">¥ ${moneySecond.toFixed(2)}</td>
+                            </tr>
+                            <tr>
+                                <td>🥉 第三名 (${thirdPoints}分)</td>
+                                <td><b>${gamesThird}</b> 局</td>
+                                <td style="color:#e65100; font-weight:bold;">¥ ${moneyThird.toFixed(2)}</td>
+                            </tr>
+                            <tr>
+                                <td>🏁 第四名 (${fourthPoints}分)</td>
+                                <td><b>${gamesFourth}</b> 局</td>
+                                <td style="color:#e65100; font-weight:bold;">¥ ${moneyFourth.toFixed(2)}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `;
+                
+                detailHTML = `📝 计算过程 (按每局单价 ${pricePerGame} 元)：\n缺少分数：${diffScore.toLocaleString()} 分\n` +
+                    `第一名：${diffScore} ÷ ${firstPoints} = ${(diffScore / firstPoints).toFixed(2)} 局 (取整 ${gamesFirst} 局) → ${moneyFirst.toFixed(2)} 元\n` +
+                    `第二名：${diffScore} ÷ ${secondPoints} = ${(diffScore / secondPoints).toFixed(2)} 局 (取整 ${gamesSecond} 局) → ${moneySecond.toFixed(2)} 元\n` +
+                    `第三名：${diffScore} ÷ ${thirdPoints} = ${(diffScore / thirdPoints).toFixed(2)} 局 (取整 ${gamesThird} 局) → ${moneyThird.toFixed(2)} 元\n` +
+                    `第四名：${diffScore} ÷ ${fourthPoints} = ${(diffScore / fourthPoints).toFixed(2)} 局 (取整 ${gamesFourth} 局) → ${moneyFourth.toFixed(2)} 元`;
+            }
+        }
+        
+        calcBox.innerHTML = calcHTML;
+        document.getElementById('detailText').textContent = detailHTML;
+        resultBox.style.display = 'block';
+
+        // 滚动到结果
+        resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+</script>
+
+<!-- Service Worker 注册（放在底部，页面加载完再注册） -->
+<script>
+    window.addEventListener('load', function() {
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(function(err) {
+                console.log('SW 注册失败（不影响使用）:', err);
+            });
+        }
+    });
+</script>
+
+</body>
+</html>
